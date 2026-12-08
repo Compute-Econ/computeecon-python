@@ -28,7 +28,34 @@ def openai_tool_schemas() -> list[dict[str, Any]]:
                         "output_tokens": {"type": "integer"},
                         "daily_requests": {"type": "integer"},
                         "peak_concurrency": {"type": "integer", "default": 8},
+                        "quantization": {"type": "string", "default": "fp8", "description": "fp16, fp8, int8, int4, or nvfp4 (Blackwell)"},
+                        "mlops_overhead_monthly_usd": {"type": "number", "default": 0},
+                        "reasoning_token_multiplier": {"type": "number", "default": 1.0},
+                        "agent_turns": {"type": "integer", "default": 1},
+                        "enable_prefix_caching": {"type": "boolean", "default": True},
+                    },
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "computeecon_optimize_hybrid",
+                "description": (
+                    "Solve the optimal 24-hour Hybrid Architecture (24/7 baseline dedicated GPUs + "
+                    "serverless API peak-spike overflow) to beat both pure GPU and pure API spend."
+                ),
+                "parameters": {
+                    "type": "object",
+                    "required": ["model_id", "prompt_tokens", "output_tokens", "daily_requests"],
+                    "properties": {
+                        "model_id": {"type": "string"},
+                        "prompt_tokens": {"type": "integer"},
+                        "output_tokens": {"type": "integer"},
+                        "daily_requests": {"type": "integer"},
+                        "peak_concurrency": {"type": "integer", "default": 8},
                         "quantization": {"type": "string", "default": "fp8"},
+                        "peak_to_avg_ratio": {"type": "number", "default": 2.5},
                         "mlops_overhead_monthly_usd": {"type": "number", "default": 0},
                     },
                 },
@@ -52,6 +79,17 @@ def openai_tool_schemas() -> list[dict[str, Any]]:
                 },
             },
         },
+        {
+            "type": "function",
+            "function": {
+                "name": "computeecon_get_market_index",
+                "description": "Fetch live AI Compute Price Index benchmarks (median $/GPU-hr across GPU tiers and blended serverless API $/1M tokens).",
+                "parameters": {
+                    "type": "object",
+                    "properties": {},
+                },
+            },
+        },
     ]
 
 
@@ -64,8 +102,12 @@ def execute_tool_call(
     args = json.loads(arguments) if isinstance(arguments, str) else dict(arguments)
     if tool_name == "computeecon_optimize_deployment":
         result = client.optimize_deployment(**args)
+    elif tool_name == "computeecon_optimize_hybrid":
+        result = client.optimize_hybrid(**args)
     elif tool_name == "computeecon_calculate_vram":
         result = client.calculate_vram(**args)
+    elif tool_name == "computeecon_get_market_index":
+        result = client.get_market_index()
     else:
         raise ValueError(f"Unknown ComputeEcon tool: {tool_name}")
     return json.dumps(result, indent=2)

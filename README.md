@@ -1,9 +1,16 @@
 # computeecon (Official Python SDK & AI Agent Tools)
 
-Zero-dependency Python client for [ComputeEcon](https://computeecon.com) — give Python scripts, CI pipelines, and AI agents (OpenAI Agents, LangChain, CrewAI) deterministic GPU VRAM physics and Self-Host vs. Serverless LLM API break-even math.
+Zero-dependency Python client for [ComputeEcon](https://computeecon.com): give Python scripts, CI pipelines, and AI agents (OpenAI Agents, LangChain, CrewAI) deterministic GPU VRAM physics (including Blackwell `NVFP4`), Agentic/Reasoning workload modeling, Hybrid Baseline-GPU + API Spike Overflow optimization, 1-click `vLLM`/`SGLang`/`Docker` deployment configs, and live AI Compute Price Index benchmarks.
 
 - **Interactive Web Lab:** https://computeecon.com
+- **Live AI Compute Price Index:** https://computeecon.com/index/
 - **Get a Free API Key (100 calls/mo free):** https://rapidapi.com/TLILIMansour/api/computeecon-ai-gpu-llm-economics
+
+## Installation
+
+```bash
+pip install computeecon
+```
 
 ## Quick Start
 
@@ -12,15 +19,34 @@ from computeecon import ComputeEconClient
 
 client = ComputeEconClient(rapidapi_key="YOUR_RAPIDAPI_KEY")
 
+# 1) Full deployment matrix + vLLM/SGLang/Docker deploy config
 res = client.optimize_deployment(
     model_id="llama-4-scout",
     prompt_tokens=2000,
     output_tokens=500,
     daily_requests=30000,
     peak_concurrency=8,
+    quantization="nvfp4",
+    agent_turns=4,
+    reasoning_token_multiplier=2.0,
     mlops_overhead_monthly_usd=1500,
 )
 print(res["breakeven"]["explanation"])
+print(res["deploy_config"]["vllm_command"])
+
+# 2) Hybrid Baseline GPU + Serverless API Spike Overflow split
+hybrid = client.optimize_hybrid(
+    model_id="mistral-large-2",
+    prompt_tokens=2000,
+    output_tokens=500,
+    daily_requests=50000,
+    peak_to_avg_ratio=3.0,
+)
+print(hybrid["hybrid"]["explanation"])
+
+# 3) Live AI Compute Price Index
+index = client.get_market_index()
+print(index["blended_serverless_api_index_per_1m_usd"])
 ```
 
 ## Use With OpenAI Agents / LangChain / CrewAI

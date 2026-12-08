@@ -26,6 +26,11 @@ class _MockComputeEconHandler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.end_headers()
+        if self.path == "/v1/market/index":
+            self.wfile.write(
+                json.dumps({"models_tracked": 18, "blended_serverless_api_index_per_1m_usd": 0.67}).encode("utf-8")
+            )
+            return
         self.wfile.write(json.dumps({"models": [{"id": "llama-4-scout"}]}).encode("utf-8"))
 
     def do_POST(self) -> None:  # noqa: N802
@@ -36,7 +41,9 @@ class _MockComputeEconHandler(BaseHTTPRequestHandler):
         self.end_headers()
         resp = {
             "model_id": body["model_id"],
+            "path": self.path,
             "breakeven": {"current_winner": "self_host", "explanation": "Mock verified"},
+            "hybrid": {"beats_both_pure": True, "hybrid_monthly_cost_usd": 6446.0},
         }
         self.wfile.write(json.dumps(resp).encode("utf-8"))
 
@@ -68,7 +75,7 @@ class TestComputeEconClient(unittest.TestCase):
             self.assertEqual(models["models"][0]["id"], "llama-4-scout")
 
             schemas = openai_tool_schemas()
-            self.assertEqual(len(schemas), 2)
+            self.assertEqual(len(schemas), 4)
             out = json.loads(
                 execute_tool_call(
                     client,
@@ -78,6 +85,19 @@ class TestComputeEconClient(unittest.TestCase):
             )
             self.assertEqual(out["model_id"], "gpt-oss-120b")
             self.assertEqual(out["breakeven"]["current_winner"], "self_host")
+
+            hybrid_out = json.loads(
+                execute_tool_call(
+                    client,
+                    "computeecon_optimize_hybrid",
+                    {"model_id": "mistral-large-2", "prompt_tokens": 2000, "output_tokens": 500, "daily_requests": 50000},
+                )
+            )
+            self.assertEqual(hybrid_out["path"], "/v1/optimize/hybrid")
+            self.assertTrue(hybrid_out["hybrid"]["beats_both_pure"])
+
+            idx_out = json.loads(execute_tool_call(client, "computeecon_get_market_index", {}))
+            self.assertEqual(idx_out["models_tracked"], 18)
 
 
 if __name__ == "__main__":

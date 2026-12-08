@@ -1,20 +1,19 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "computeecon"
 version = "0.1.0"
-description = "Official zero-dependency Python client and AI agent tool wrapper for the ComputeEcon GPU VRAM & LLM Economics API."
+description = "Official zero-dependency Python client and AI agent tool wrapper for the ComputeEcon GPU VRAM, Hybrid Split, Deploy Compiler & LLM Economics API."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
 requires-python = ">=3.10"
 authors = [{ name = "Mansour Tlili", email = "tlilim551@gmail.com" }]
-keywords = ["gpu", "vram", "llm", "ai-economics", "finops", "langchain", "crewai", "openai-agents"]
+keywords = ["gpu", "vram", "llm", "ai-economics", "finops", "vllm", "langchain", "crewai", "openai-agents"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",
-  "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3",
   "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]

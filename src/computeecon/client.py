@@ -73,6 +73,10 @@ class ComputeEconClient:
         """List all supported open-weight Dense & MoE LLM architectures."""
         return self._request("/v1/models", method="GET")
 
+    def get_market_index(self) -> dict[str, Any]:
+        """Fetch live aggregated AI Compute Price Index (GPU $/hr tiers & blended API $/1M)."""
+        return self._request("/v1/market/index", method="GET")
+
     def calculate_vram(
         self,
         model_id: str,
@@ -112,10 +116,14 @@ class ComputeEconClient:
         peak_to_avg_ratio: float = 2.0,
         redundancy_factor: float = 1.0,
         mlops_overhead_monthly_usd: float = 0.0,
+        reasoning_token_multiplier: float = 1.0,
+        agent_turns: int = 1,
+        agent_tool_tokens_per_turn: int = 0,
+        enable_prefix_caching: bool = True,
         allow_multi_node: bool = False,
         top: int = 8,
     ) -> dict[str, Any]:
-        """Rank cloud GPUs vs. serverless LLM APIs and solve exact break-even volume."""
+        """Rank cloud GPUs vs. serverless LLM APIs, solve break-even & hybrid split, and compile vLLM/SGLang/Docker configs."""
         return self._request(
             "/v1/optimize/deployment",
             method="POST",
@@ -132,8 +140,58 @@ class ComputeEconClient:
                 "peak_to_avg_ratio": peak_to_avg_ratio,
                 "redundancy_factor": redundancy_factor,
                 "mlops_overhead_monthly_usd": mlops_overhead_monthly_usd,
+                "reasoning_token_multiplier": reasoning_token_multiplier,
+                "agent_turns": agent_turns,
+                "agent_tool_tokens_per_turn": agent_tool_tokens_per_turn,
+                "enable_prefix_caching": enable_prefix_caching,
                 "allow_multi_node": allow_multi_node,
                 "top": top,
+            },
+        )
+
+    def optimize_hybrid(
+        self,
+        model_id: str,
+        *,
+        prompt_tokens: int = 2000,
+        output_tokens: int = 500,
+        daily_requests: int = 25000,
+        peak_concurrency: int = 8,
+        quantization: str = "fp8",
+        kv_cache_dtype: str = "fp16",
+        cache_hit_rate: float = 0.0,
+        target_min_tps_per_user: float = 20.0,
+        peak_to_avg_ratio: float = 2.0,
+        redundancy_factor: float = 1.0,
+        mlops_overhead_monthly_usd: float = 0.0,
+        reasoning_token_multiplier: float = 1.0,
+        agent_turns: int = 1,
+        agent_tool_tokens_per_turn: int = 0,
+        enable_prefix_caching: bool = True,
+        allow_multi_node: bool = False,
+    ) -> dict[str, Any]:
+        """Solve optimal 24/7 baseline GPU + serverless API peak-spike overflow hybrid split."""
+        return self._request(
+            "/v1/optimize/hybrid",
+            method="POST",
+            payload={
+                "model_id": model_id,
+                "prompt_tokens": prompt_tokens,
+                "output_tokens": output_tokens,
+                "daily_requests": daily_requests,
+                "peak_concurrency": peak_concurrency,
+                "quantization": quantization,
+                "kv_cache_dtype": kv_cache_dtype,
+                "cache_hit_rate": cache_hit_rate,
+                "target_min_tps_per_user": target_min_tps_per_user,
+                "peak_to_avg_ratio": peak_to_avg_ratio,
+                "redundancy_factor": redundancy_factor,
+                "mlops_overhead_monthly_usd": mlops_overhead_monthly_usd,
+                "reasoning_token_multiplier": reasoning_token_multiplier,
+                "agent_turns": agent_turns,
+                "agent_tool_tokens_per_turn": agent_tool_tokens_per_turn,
+                "enable_prefix_caching": enable_prefix_caching,
+                "allow_multi_node": allow_multi_node,
             },
         )
 
@@ -148,6 +206,10 @@ class ComputeEconClient:
         quantization: str = "fp8",
         peak_to_avg_ratio: float = 2.0,
         mlops_overhead_monthly_usd: float = 0.0,
+        reasoning_token_multiplier: float = 1.0,
+        agent_turns: int = 1,
+        agent_tool_tokens_per_turn: int = 0,
+        enable_prefix_caching: bool = True,
         allow_multi_node: bool = False,
     ) -> dict[str, Any]:
         """Solve closed-form self-host GPU vs. serverless API crossover point."""
@@ -163,6 +225,10 @@ class ComputeEconClient:
                 "quantization": quantization,
                 "peak_to_avg_ratio": peak_to_avg_ratio,
                 "mlops_overhead_monthly_usd": mlops_overhead_monthly_usd,
+                "reasoning_token_multiplier": reasoning_token_multiplier,
+                "agent_turns": agent_turns,
+                "agent_tool_tokens_per_turn": agent_tool_tokens_per_turn,
+                "enable_prefix_caching": enable_prefix_caching,
                 "allow_multi_node": allow_multi_node,
             },
         )
