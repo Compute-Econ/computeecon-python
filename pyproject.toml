@@ -9,7 +9,7 @@ description = "Official zero-dependency Python client and AI agent tool wrapper 
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
-authors = [{ name = "Mansour Tlili", email = "tlilim551@gmail.com" }]
+authors = [{ name = "Mansour Tlili", email = "contact@computeecon.com" }]
 keywords = ["gpu", "vram", "llm", "ai-economics", "finops", "vllm", "langchain", "crewai", "openai-agents"]
 classifiers = [
   "Development Status :: 4 - Beta",
