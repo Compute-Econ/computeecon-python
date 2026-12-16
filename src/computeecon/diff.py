@@ -211,16 +211,32 @@ def _mcp_call(tool_name: str, arguments: dict[str, Any], endpoint: str = MCP_END
     return json.loads(body)
 
 
+def _format_plain_gpu(raw_label: str, provider: str = "") -> str:
+    s = raw_label.strip()
+    prov = provider.strip()
+    m_pref = re.match(r"^([A-Za-z0-9.\s]+?)\s+[—-]\s+(.+)$", s)
+    if m_pref:
+        if not prov:
+            prov = m_pref.group(1).strip()
+        s = m_pref.group(2).strip()
+    s = re.sub(r"\s*\(Verified\)", "", s, flags=re.IGNORECASE).strip()
+    m_nested = re.match(r"^(\d+)\s*[x×]\s*\(\s*(\d+)\s*[x×]\s*(.+?)\s*\)$", s, flags=re.IGNORECASE)
+    if m_nested:
+        total = int(m_nested.group(1)) * int(m_nested.group(2))
+        s = f"{total}x {m_nested.group(3).strip()}"
+    return f"{s} on {prov}" if prov else s
+
+
 def _lookup_gpu_hourly(market_index: dict[str, Any], gpu_class: str) -> tuple[float, str]:
     target = gpu_class.lower().replace(" ", "")
     for row in market_index.get("gpu_index", []):
         cls = str(row.get("gpu_class", "")).lower().replace(" ", "")
         if target in cls or cls in target:
             price = float(row.get("lowest_hourly_usd") or row.get("avg_hourly_usd") or 0)
-            provider = str(row.get("lowest_provider", "Market Floor"))
+            provider = str(row.get("lowest_provider", "Market"))
             if price > 0:
                 return price, provider
-    return FALLBACK_HOURLY_USD.get(gpu_class, 2.50), "Reference Floor"
+    return FALLBACK_HOURLY_USD.get(gpu_class, 2.50), "Market"
 
 
 def compute_infra_diff(
@@ -269,7 +285,11 @@ def compute_infra_diff(
 
     if hybrid.get("available"):
         rec_mode = "hybrid"
-        rec_label = str(hybrid.get("baseline_gpu_label", "Hybrid Baseline GPU")) + " + Serverless API overflow"
+        plain_base = _format_plain_gpu(
+            str(hybrid.get("baseline_gpu_label", "Hybrid Baseline GPU")),
+            str(hybrid.get("baseline_gpu_provider", "")),
+        )
+        rec_label = f"{plain_base} + Serverless API overflow"
         rec_monthly = round(float(hybrid["hybrid_monthly_cost_usd"]))
         rec_explanation = str(hybrid.get("explanation", ""))
     elif breakeven.get("best_serverless_api"):
