@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "computeecon"
-version = "0.1.0"
-description = "Official zero-dependency Python client and AI agent tool wrapper for the ComputeEcon GPU VRAM, Hybrid Split, Deploy Compiler & LLM Economics API."
+version = "0.2.0"
+description = "Official zero-dependency Python client, CLI (computeecon diff), and AI agent tool wrapper for the ComputeEcon GPU VRAM, Hybrid Split, Deploy Compiler & LLM Economics API."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
@@ -22,6 +22,9 @@ classifiers = [
 Homepage = "https://computeecon.com"
 Repository = "https://github.com/Compute-Econ/computeecon-python"
 "API Keys (Free 100/mo)" = "https://rapidapi.com/TLILIMansour/api/computeecon-ai-gpu-llm-economics"
+
+[project.scripts]
+computeecon = "computeecon.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

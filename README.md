@@ -1,4 +1,6 @@
-# computeecon (Official Python SDK & AI Agent Tools)
+# computeecon (Official Python SDK, CLI & AI Agent Tools)
+
+[![ComputeEcon Live GPU Price](https://api.computeecon.com/v1/badge?model=llama-3.3-70b&quant=fp8)](https://computeecon.com/models/llama-3.3-70b/)
 
 Zero-dependency Python client for [ComputeEcon](https://computeecon.com): give Python scripts, CI pipelines, and AI agents (OpenAI Agents, LangChain, CrewAI) deterministic GPU VRAM physics (including Blackwell `NVFP4`), Agentic/Reasoning workload modeling, Hybrid Baseline-GPU + API Spike Overflow optimization, 1-click `vLLM`/`SGLang`/`Docker` deployment configs, and live AI Compute Price Index benchmarks.
 
@@ -10,6 +12,16 @@ Zero-dependency Python client for [ComputeEcon](https://computeecon.com): give P
 
 ```bash
 pip install computeecon
+```
+
+## CLI: `computeecon diff` (Infracost for AI GPUs)
+
+Compare any `docker-compose.yml`, SkyPilot `sky.yaml`, or Terraform `.tf` GPU config against ComputeEcon's optimal 24-hour Hybrid GPU + API overflow split — free, keyless via `https://api.computeecon.com/mcp`:
+
+```bash
+computeecon diff docker-compose.yml --daily-requests 25000
+computeecon diff sky.yaml --format markdown
+computeecon diff main.tf --format json
 ```
 
 ## Quick Start
